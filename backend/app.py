@@ -2,7 +2,7 @@ import joblib
 import pandas as pd
 import numpy as np
 from flask import Flask, request, jsonify
-
+from flask_cors import CORS
 import shap
 import lime
 import lime.lime_tabular
@@ -13,6 +13,7 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MODEL_DIR = os.path.join(BASE_DIR, "model")
 
 app = Flask(__name__)
+CORS(app)  # Enable CORS for all routes
 
 # ---------------- LOAD MODEL FILES ----------------
 
@@ -227,6 +228,12 @@ disease_advice = {
 @app.route("/")
 def home():
     return "Disease Prediction API with XAI running"
+
+# ---------------- SYMPTOMS ROUTE ----------------
+
+@app.route("/symptoms", methods=["GET"])
+def get_symptoms():
+    return jsonify({"symptoms": symptom_list})
 
 # ---------------- PREDICTION ROUTE ----------------
 
