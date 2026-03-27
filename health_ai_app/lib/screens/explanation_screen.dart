@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'profile_screen.dart';
 
 class ExplanationScreen extends StatelessWidget {
   final Map<String, dynamic> result;
@@ -166,17 +167,40 @@ class ExplanationScreen extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.auto_graph_rounded,
-                  color: Color(0xFFD4AAFF),
-                  size: 20,
-                ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.auto_graph_rounded,
+                      color: Color(0xFFD4AAFF),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: Color(0xFFD4AAFF),
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -242,7 +266,7 @@ class ExplanationScreen extends StatelessWidget {
   }
 
   // ── SHAP bar chart card ───────────────────────────────────────────────────────
-  Widget _shapChartCard(List topShap, List barGroups, double shapMax) {
+  Widget _shapChartCard(List<MapEntry<String, dynamic>> topShap, List<BarChartGroupData> barGroups, double shapMax) {
     return _card(
       icon: Icons.bar_chart_rounded,
       iconColor: const Color(0xFF7B3FE4),
@@ -253,7 +277,7 @@ class ExplanationScreen extends StatelessWidget {
         height: 200,
         child: BarChart(
           BarChartData(
-            barGroups: barGroups as List<BarChartGroupData>,
+            barGroups: barGroups,
             maxY: shapMax * 1.25,
             gridData: FlGridData(
               show: true,
@@ -311,7 +335,7 @@ class ExplanationScreen extends StatelessWidget {
   }
 
   // ── SHAP list card ────────────────────────────────────────────────────────────
-  Widget _shapListCard(List topShap, double shapMax) {
+  Widget _shapListCard(List<MapEntry<String, dynamic>> topShap, double shapMax) {
     return _card(
       icon: Icons.format_list_numbered_rounded,
       iconColor: const Color(0xFF7B3FE4),

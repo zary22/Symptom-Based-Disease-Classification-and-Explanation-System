@@ -2,18 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'explanation_screen.dart';
 import 'symptom_screen.dart';
+import 'profile_screen.dart';
+import 'report_screen.dart'; // ← NEW: report generation
 
+/// ─────────────────────────────────────────────────────────────────
+///  ResultScreen  –  Updated with:
+///    • Written AI explanation card
+///    • "Generate Report" button → ReportScreen
+/// ─────────────────────────────────────────────────────────────────
 class ResultScreen extends StatelessWidget {
   final Map<String, dynamic> result;
-  const ResultScreen(this.result, {super.key});
+
+  /// Pass the symptoms list so the report screen can include them.
+  final List<String> symptoms;
+
+  const ResultScreen(this.result, {super.key, this.symptoms = const []});
 
   String get disease => result["predicted_disease"] ?? "Unknown";
-  double get confidence => ((result["confidence"] ?? 0.0) as num).toDouble();
+  double get confidence =>
+      ((result["confidence"] ?? 0.0) as num).toDouble();
   Map get advice => (result["medical_advice"] as Map?) ?? {};
   List get precautions => (advice["precautions"] as List?) ?? [];
   String get doctor => (advice["doctor"] as String?) ?? "General Physician";
   Map get shap => (result["shap_explanation"] as Map?) ?? {};
   List get matched => (result["matched_symptoms"] as List?) ?? [];
+
+  /// NEW: human-readable explanation from backend
+  String get writtenExplanation =>
+      result["written_explanation"] as String? ?? '';
 
   Color get _confColor {
     if (confidence >= 0.75) return const Color(0xFF1B8A4B);
@@ -52,13 +68,28 @@ class ResultScreen extends StatelessWidget {
                   _doctorCard(),
                   const SizedBox(height: 14),
                   _precautionsCard(),
+
+                  // ── Written AI Explanation ──────────────────────
+                  if (writtenExplanation.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    _writtenExplanationCard(),
+                  ],
+
                   if (matched.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     _matchedSymptomsCard(),
                   ],
+
+                  // ── XAI Chart Button ────────────────────────────
+                  if (shap.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    _xaiButton(context),
+                  ],
+
+                  // ── Generate Report Button ──────────────────────
                   const SizedBox(height: 14),
-                  // XAI Explanation button — navigates to ExplanationScreen
-                  if (shap.isNotEmpty) _xaiButton(context),
+                  _generateReportButton(context),
+
                   const SizedBox(height: 14),
                   _disclaimer(),
                   const SizedBox(height: 20),
@@ -72,7 +103,7 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── Header ──────────────────────────────────────────────────────────────────
+  // ── Header ──────────────────────────────────────────────────────────
   Widget _header(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
@@ -126,16 +157,22 @@ class ResultScreen extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1B8A4B).withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(12),
+              GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
                 ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Color(0xFF4ADE80),
-                  size: 20,
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0066FF).withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.person_rounded,
+                    color: Color(0xFF00B4D8),
+                    size: 20,
+                  ),
                 ),
               ),
             ],
@@ -145,7 +182,7 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── Disease card ─────────────────────────────────────────────────────────────
+  // ── Disease card ──────────────────────────────────────────────────────
   Widget _diseaseCard() {
     return Container(
       width: double.infinity,
@@ -207,9 +244,7 @@ class ResultScreen extends StatelessWidget {
               Text(
                 "Confidence",
                 style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: const Color(0xFF9AA5C0),
-                ),
+                    fontSize: 12, color: const Color(0xFF9AA5C0)),
               ),
               Text(
                 "${(confidence * 100).toStringAsFixed(1)}%",
@@ -231,79 +266,25 @@ class ResultScreen extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(_confColor),
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Icon(_confIcon, size: 14, color: _confColor),
-              const SizedBox(width: 6),
-              Text(
-                _confLabel,
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: _confColor,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Doctor card ───────────────────────────────────────────────────────────────
-  Widget _doctorCard() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0066FF), Color(0xFF0040CC)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0066FF).withOpacity(0.3),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
+          const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(16),
+              color: _confColor.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
-              Icons.local_hospital_rounded,
-              color: Colors.white,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
+                Icon(_confIcon, color: _confColor, size: 16),
+                const SizedBox(width: 6),
                 Text(
-                  "Recommended Specialist",
+                  _confLabel,
                   style: GoogleFonts.poppins(
-                    color: Colors.white.withOpacity(0.6),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  doctor,
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    color: _confColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -314,48 +295,109 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── Precautions card ──────────────────────────────────────────────────────────
+  // ── Written AI explanation card ───────────────────────────────────────
+  Widget _writtenExplanationCard() {
+    return _card(
+      icon: Icons.psychology_rounded,
+      iconColor: const Color(0xFF7B3FE4),
+      iconBg: const Color(0xFFF3E8FF),
+      title: "Why This Prediction?",
+      child: Text(
+        writtenExplanation,
+        style: GoogleFonts.poppins(
+          fontSize: 13,
+          color: const Color(0xFF2D3748),
+          height: 1.6,
+        ),
+      ),
+    );
+  }
+
+  // ── Doctor card ───────────────────────────────────────────────────────
+  Widget _doctorCard() {
+    return _card(
+      icon: Icons.local_hospital_rounded,
+      iconColor: const Color(0xFF1B8A4B),
+      iconBg: const Color(0xFFE8F5EF),
+      title: "Recommended Specialist",
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1B8A4B).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.person_pin_circle_rounded,
+              color: Color(0xFF1B8A4B),
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Consult a",
+                  style: GoogleFonts.poppins(
+                      fontSize: 12, color: const Color(0xFF9AA5C0)),
+                ),
+                Text(
+                  doctor,
+                  style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF0A1628),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Precautions card ──────────────────────────────────────────────────
   Widget _precautionsCard() {
     return _card(
-      icon: Icons.shield_rounded,
-      iconColor: const Color(0xFF1B8A4B),
-      iconBg: const Color(0xFFE6F7EE),
+      icon: Icons.health_and_safety_rounded,
+      iconColor: const Color(0xFFE07B00),
+      iconBg: const Color(0xFFFFF3E0),
       title: "Precautions",
       child: Column(
-        children: precautions.asMap().entries.map<Widget>((e) {
-          final isLast = e.key == precautions.length - 1;
+        children: precautions.asMap().entries.map((e) {
           return Padding(
-            padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
+            padding: const EdgeInsets.only(bottom: 10),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: 24,
+                  height: 24,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6F7EE),
-                    borderRadius: BorderRadius.circular(8),
+                    color: const Color(0xFFE07B00).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Center(
                     child: Text(
                       "${e.key + 1}",
                       style: GoogleFonts.poppins(
-                        color: const Color(0xFF1B8A4B),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFE07B00),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     e.value.toString(),
                     style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: const Color(0xFF2C3E6B),
-                      height: 1.5,
-                    ),
+                        fontSize: 13, color: const Color(0xFF4A5568)),
                   ),
                 ),
               ],
@@ -366,19 +408,20 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── Matched symptoms card ─────────────────────────────────────────────────────
+  // ── Matched symptoms card ─────────────────────────────────────────────
   Widget _matchedSymptomsCard() {
     return _card(
       icon: Icons.checklist_rounded,
       iconColor: const Color(0xFF0066FF),
       iconBg: const Color(0xFFE8F0FF),
-      title: "Symptoms Analyzed",
+      title: "Matched Symptoms",
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
         children: matched.map<Widget>((s) {
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: const Color(0xFFE8F0FF),
               borderRadius: BorderRadius.circular(20),
@@ -398,7 +441,7 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── XAI button — opens ExplanationScreen ─────────────────────────────────────
+  // ── XAI button ────────────────────────────────────────────────────────
   Widget _xaiButton(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -409,7 +452,6 @@ class ResultScreen extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A0533),
           borderRadius: BorderRadius.circular(22),
           gradient: const LinearGradient(
             colors: [Color(0xFF3D0F7E), Color(0xFF7B3FE4)],
@@ -444,15 +486,15 @@ class ResultScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "View AI Explanation",
+                    "View XAI Charts",
                     style: GoogleFonts.poppins(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
-                    "See why the AI made this prediction (SHAP)",
+                    "SHAP & LIME visual explanations",
                     style: GoogleFonts.poppins(
                       color: Colors.white.withOpacity(0.6),
                       fontSize: 12,
@@ -472,7 +514,85 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── Disclaimer ────────────────────────────────────────────────────────────────
+  // ── Generate Report button ────────────────────────────────────────────
+  Widget _generateReportButton(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReportScreen(
+            result: result,
+            symptoms: symptoms,
+          ),
+        ),
+      ),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF0A4B2A), Color(0xFF1B8A4B)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF1B8A4B).withOpacity(0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.picture_as_pdf_rounded,
+                color: Colors.white,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Generate Medical Report",
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    "Download full PDF with all explanations",
+                    style: GoogleFonts.poppins(
+                      color: Colors.white.withOpacity(0.6),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Colors.white54,
+              size: 16,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Disclaimer ────────────────────────────────────────────────────────
   Widget _disclaimer() {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -484,11 +604,8 @@ class ResultScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.info_outline_rounded,
-            color: Color(0xFFF9A825),
-            size: 18,
-          ),
+          const Icon(Icons.info_outline_rounded,
+              color: Color(0xFFF9A825), size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -507,7 +624,7 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── Bottom bar ────────────────────────────────────────────────────────────────
+  // ── Bottom bar ────────────────────────────────────────────────────────
   Widget _bottomBar(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
@@ -527,17 +644,14 @@ class ResultScreen extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: Text(
-                "Back",
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-              ),
+              label: Text("Back",
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF0066FF),
                 side: const BorderSide(color: Color(0xFF0066FF)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                    borderRadius: BorderRadius.circular(14)),
               ),
             ),
           ),
@@ -550,11 +664,8 @@ class ResultScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const SymptomScreen()),
                 (r) => r.isFirst,
               ),
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
+              icon: const Icon(Icons.refresh_rounded,
+                  color: Colors.white, size: 18),
               label: Text(
                 "Check Again",
                 style: GoogleFonts.poppins(
@@ -568,8 +679,7 @@ class ResultScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                    borderRadius: BorderRadius.circular(14)),
               ),
             ),
           ),
@@ -578,7 +688,7 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // ── Shared card wrapper ───────────────────────────────────────────────────────
+  // ── Card wrapper ──────────────────────────────────────────────────────
   Widget _card({
     required IconData icon,
     required Color iconColor,

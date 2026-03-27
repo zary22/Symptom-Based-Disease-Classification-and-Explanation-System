@@ -1,13 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  //  URL Resolution 
-  // Web: http://localhost:5000
-  // Android emulator: http://10.0.2.2:5000 
-  // iOS simulator / physical device: http://127.0.0.1:5000
-  static const String baseUrl = "http://localhost:5000";
+  //  URL Resolution
+  // Web / iOS simulator / physical device: http://localhost:5000
+  // Android emulator: http://10.0.2.2:5000
+  static String get baseUrl {
+    if (kIsWeb) return "http://localhost:5000";
+    if (Platform.isAndroid) return "http://10.0.2.2:5000";
+    return "http://localhost:5000"; // iOS simulator & desktop
+  }
 
   //  GET /symptoms 
   // Fetches the real symptom list from the Flask model.
