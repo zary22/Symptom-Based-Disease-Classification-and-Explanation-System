@@ -2,10 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'explanation_screen.dart';
 import 'symptom_screen.dart';
+import 'dashboard_screen.dart';
+import '../services/report_service.dart';
+import '../services/local_storage_service.dart';
 
-class ResultScreen extends StatelessWidget {
+class ResultScreen extends StatefulWidget {
   final Map<String, dynamic> result;
   const ResultScreen(this.result, {super.key});
+
+  @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  bool _saved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _saveToHistory();
+  }
+
+  Future<void> _saveToHistory() async {
+    if (_saved) return;
+    _saved = true;
+    await LocalStorageService.savePrediction(Map<String, dynamic>.from(widget.result));
+  }
+
+  Map<String, dynamic> get result => widget.result;
 
   String get disease => result["predicted_disease"] ?? "Unknown";
   double get confidence => ((result["confidence"] ?? 0.0) as num).toDouble();
@@ -41,7 +65,7 @@ class ResultScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFF0F4FF),
       body: Column(
         children: [
-          _header(context),
+          _buildHeader(context),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
@@ -68,12 +92,12 @@ class ResultScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: _bottomBar(context),
+      bottomNavigationBar: _buildBottomBar(context),
     );
   }
 
   // ── Header ──────────────────────────────────────────────────────────────────
-  Widget _header(BuildContext context) {
+  Widget _buildHeader(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -508,7 +532,7 @@ class ResultScreen extends StatelessWidget {
   }
 
   // ── Bottom bar ────────────────────────────────────────────────────────────────
-  Widget _bottomBar(BuildContext context) {
+  Widget _buildBottomBar(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
       decoration: BoxDecoration(
@@ -521,57 +545,89 @@ class ResultScreen extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
+          // Download Report button
+          SizedBox(
+            width: double.infinity,
+            height: 48,
             child: OutlinedButton.icon(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: Text(
-                "Back",
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-              ),
+              onPressed: () {
+                ReportService.downloadReport(result: result);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("Report downloaded!",
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                    backgroundColor: const Color(0xFF1B8A4B),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.download_rounded, size: 18),
+              label: Text("Download Report",
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF0066FF),
-                side: const BorderSide(color: Color(0xFF0066FF)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                foregroundColor: const Color(0xFF1B8A4B),
+                side: const BorderSide(color: Color(0xFF1B8A4B)),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                    borderRadius: BorderRadius.circular(14)),
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: ElevatedButton.icon(
-              onPressed: () => Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const SymptomScreen()),
-                (r) => r.isFirst,
-              ),
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-              label: Text(
-                "Check Again",
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const DashboardScreen()),
+                    (r) => false,
+                  ),
+                  icon: const Icon(Icons.home_rounded, size: 18),
+                  label: Text("Home",
+                      style:
+                          GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF0066FF),
+                    side: const BorderSide(color: Color(0xFF0066FF)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                  ),
                 ),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0066FF),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton.icon(
+                  onPressed: () => Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const SymptomScreen()),
+                    (r) => r.isFirst,
+                  ),
+                  icon: const Icon(Icons.refresh_rounded,
+                      color: Colors.white, size: 18),
+                  label: Text("Check Again",
+                      style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0066FF),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
