@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/api_service.dart';
+import '../services/firestore_service.dart';
 import 'result_screen.dart';
 
 /// ─────────────────────────────────────────────────────────────────
@@ -49,6 +50,9 @@ class _LoadingScreenState extends State<LoadingScreen>
     try {
       final result = await ApiService.predict(widget.symptoms);
 
+      // Extract saving prediction logic
+      await FirestoreService.savePrediction(Map<String, dynamic>.from(result));
+
       if (!mounted) return;
       setState(() => _statusText = "Building your report...");
       await Future.delayed(const Duration(milliseconds: 400));
@@ -62,14 +66,25 @@ class _LoadingScreenState extends State<LoadingScreen>
             symptoms: widget.symptoms, // ← pass symptoms for report
           ),
         ),
+
       );
     } catch (e) {
       if (!mounted) return;
-      _showError(e.toString().replaceFirst("Exception: ", ""));
+      
+      String errorMsg = e.toString().replaceFirst("Exception: ", "");
+      String title = "Connection Error";
+      String hint = "Make sure your Flask server is running:\n  python app.py";
+
+      if (errorMsg.contains("cloud_firestore")) {
+        title = "Database Error";
+        hint = "Check your Firebase Console -> Firestore Database -> Rules. Ensure 'Test Mode' is enabled.";
+      }
+
+      _showError(title, errorMsg, hint);
     }
   }
 
-  void _showError(String message) {
+  void _showError(String title, String message, String hint) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -81,7 +96,7 @@ class _LoadingScreenState extends State<LoadingScreen>
             const Icon(Icons.error_outline_rounded,
                 color: Color(0xFFD32F2F)),
             const SizedBox(width: 10),
-            Text("Connection Error",
+            Text(title,
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
           ],
         ),
@@ -100,7 +115,7 @@ class _LoadingScreenState extends State<LoadingScreen>
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                "Make sure your Flask server is running:\n  python app.py",
+                hint,
                 style: GoogleFonts.poppins(
                     fontSize: 12, color: const Color(0xFF5D4037)),
               ),

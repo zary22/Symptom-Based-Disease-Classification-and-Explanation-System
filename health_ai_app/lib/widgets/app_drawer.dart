@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/auth_service.dart';
 import '../screens/profile_screen.dart';
+import '../screens/history_screen.dart';
 
 /// ─────────────────────────────────────────────────────────────────
 ///  AppDrawer  –  Global side navigation drawer
@@ -58,7 +59,10 @@ class AppDrawer extends StatelessWidget {
               label: "My Reports",
               onTap: () {
                 Navigator.pop(context);
-                // Navigate to reports if you add a reports list screen later
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const HistoryScreen()),
+                );
               },
             ),
 
