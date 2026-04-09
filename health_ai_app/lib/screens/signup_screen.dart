@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/auth_service.dart';
 import 'account_created_screen.dart';
+import 'login_screen.dart';
 
 /// ─────────────────────────────────────────────────────────────────
 ///  SignupScreen  –  Full Firebase Auth + Firestore registration
@@ -394,7 +395,11 @@ class _SignupScreenState extends State<SignupScreen>
                       // ── Already have account ──────────────────────
                       Center(
                         child: GestureDetector(
-                          onTap: () => Navigator.pop(context),
+                          onTap: () => Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const LoginScreen()),
+                          ),
                           child: RichText(
                             text: TextSpan(
                               text: "Already have an account? ",

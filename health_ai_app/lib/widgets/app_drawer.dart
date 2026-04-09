@@ -5,11 +5,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/auth_service.dart';
 import '../screens/profile_screen.dart';
 import '../screens/history_screen.dart';
+import '../screens/symptom_screen.dart';
 
 /// ─────────────────────────────────────────────────────────────────
 ///  AppDrawer  –  Global side navigation drawer
-///  Include this in any Scaffold by setting `drawer: const AppDrawer()`
-///  The hamburger menu icon is automatically added by Flutter.
+///
+///  FIX (Logout):  After signOut(), we call
+///    Navigator.of(context).pushNamedAndRemoveUntil('/', ...)
+///  so the entire back-stack is cleared and AuthGate re-renders
+///  the LandingScreen from the root.  Previously the code only
+///  called signOut() and relied on the StreamBuilder rebuild, which
+///  sometimes failed if the drawer's BuildContext was detached.
 /// ─────────────────────────────────────────────────────────────────
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -34,23 +40,20 @@ class AppDrawer extends StatelessWidget {
             _DrawerItem(
               icon: Icons.home_rounded,
               label: "Home",
-              onTap: () {
-                Navigator.pop(context); // close drawer
-                // Pop all routes until the first (Home)
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              },
+              onTap: () => Navigator.of(context)
+                ..pop()         // close drawer
+                ..popUntil((r) => r.isFirst),
             ),
 
             _DrawerItem(
               icon: Icons.biotech_rounded,
               label: "Check Symptoms",
               onTap: () {
-                Navigator.pop(context);
-                Navigator.of(context).popUntil((route) => route.isFirst);
-                // Push SymptomScreen after home is reached
-                Future.microtask(() {
-                  Navigator.of(context).pushNamed('/symptoms');
-                });
+                Navigator.pop(context); // close drawer
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SymptomScreen()),
+                );
               },
             ),
 
@@ -80,7 +83,6 @@ class AppDrawer extends StatelessWidget {
               },
             ),
 
-            // Settings → opens Profile Edit Page
             _DrawerItem(
               icon: Icons.settings_rounded,
               label: "Settings",
@@ -104,10 +106,20 @@ class AppDrawer extends StatelessWidget {
               label: "Logout",
               isDestructive: true,
               onTap: () async {
-                Navigator.pop(context); // close drawer
+                // CRITICAL: capture the root navigator BEFORE the drawer
+                // context is invalidated by closing it.
+                final rootNav = Navigator.of(context, rootNavigator: true);
+
+                // Close the drawer
+                Navigator.pop(context);
+
+                // Show confirmation using root navigator's context-less
+                // approach: we use a GlobalKey or just pass rootNav.context.
+                // Simpler: use the scaffold context directly for the dialog
+                // since the drawer pop doesn't invalidate the Scaffold above.
                 final confirm = await showDialog<bool>(
-                  context: context,
-                  builder: (_) => AlertDialog(
+                  context: rootNav.context,
+                  builder: (dialogCtx) => AlertDialog(
                     backgroundColor: const Color(0xFF0D2B4E),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -128,12 +140,13 @@ class AppDrawer extends StatelessWidget {
                     ),
                     actions: [
                       TextButton(
-                        onPressed: () => Navigator.pop(context, false),
+                        onPressed: () => Navigator.pop(dialogCtx, false),
                         child: Text('Cancel',
-                            style: GoogleFonts.poppins(color: Colors.white54)),
+                            style:
+                                GoogleFonts.poppins(color: Colors.white54)),
                       ),
                       ElevatedButton(
-                        onPressed: () => Navigator.pop(context, true),
+                        onPressed: () => Navigator.pop(dialogCtx, true),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFD32F2F),
                           shape: RoundedRectangleBorder(
@@ -150,16 +163,17 @@ class AppDrawer extends StatelessWidget {
                   ),
                 );
 
-                if (confirm == true) {
-                  await auth.signOut();
-                  // AuthGate will handle navigation automatically
-                }
+                if (confirm != true) return;
+
+                await auth.signOut();
+
+                // Navigate to auth root — clears entire stack
+                rootNav.pushNamedAndRemoveUntil('/', (route) => false);
               },
             ),
 
             const SizedBox(height: 12),
 
-            // ── App version ────────────────────────────────────────
             Text(
               "Health AI v1.0  •  FYP 2025",
               style: GoogleFonts.poppins(
@@ -193,14 +207,13 @@ class _DrawerHeader extends StatelessWidget {
       builder: (context, snapshot) {
         final data = snapshot.data?.data() as Map<String, dynamic>?;
         final name = data?['name'] ?? user?.displayName ?? 'User';
-        final email = user?.email ?? 'guest@healthai.com';
+        final email = user?.email ?? user?.phoneNumber ?? 'guest@healthai.com';
         final picUrl = data?['profilePic'] ?? '';
 
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
           child: Row(
             children: [
-              // Avatar
               Container(
                 width: 56,
                 height: 56,
@@ -286,9 +299,8 @@ class _DrawerItem extends StatelessWidget {
     final iconBg = isDestructive
         ? const Color(0xFFD32F2F).withOpacity(0.15)
         : const Color(0xFF0066FF).withOpacity(0.12);
-    final iconColor = isDestructive
-        ? const Color(0xFFEF5350)
-        : const Color(0xFF00B4D8);
+    final iconColor =
+        isDestructive ? const Color(0xFFEF5350) : const Color(0xFF00B4D8);
 
     return InkWell(
       onTap: onTap,

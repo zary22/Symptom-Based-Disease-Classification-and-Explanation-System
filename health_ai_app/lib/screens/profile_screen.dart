@@ -209,9 +209,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _confirmSignOut() {
+    // Store navigator BEFORE any async gap
+    final navigator = Navigator.of(context);
+
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
         backgroundColor: const Color(0xFF0D2B4E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
@@ -230,7 +233,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            // Use dialogCtx — NOT the outer widget context
+            onPressed: () => Navigator.pop(dialogCtx),
             child: Text(
               'Cancel',
               style: GoogleFonts.poppins(color: Colors.white54),
@@ -238,10 +242,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
+              Navigator.pop(dialogCtx); // close dialog with its own ctx
+
               await _auth.signOut();
-              if (mounted) {
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              }
+
+              // Use pre-stored navigator — safe after async gap
+              navigator.pushNamedAndRemoveUntil('/', (route) => false);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFD32F2F),

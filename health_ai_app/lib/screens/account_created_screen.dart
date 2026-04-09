@@ -24,9 +24,12 @@ class _AccountCreatedScreenState extends State<AccountCreatedScreen>
     _fadeAnim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
     _ctrl.forward();
 
-    // Auto-navigate to app after 3 seconds (AuthGate handles routing)
+    // Auto-navigate to app after 3 seconds — clear stack so AuthGate
+    // picks up the newly signed-in user and routes to MainShell.
     Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+      if (mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+      }
     });
   }
 

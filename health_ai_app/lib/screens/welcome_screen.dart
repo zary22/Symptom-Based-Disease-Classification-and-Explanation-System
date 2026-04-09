@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'symptom_screen.dart';
 import 'profile_screen.dart';
-import '../widgets/app_drawer.dart';
 
 /// ─────────────────────────────────────────────────────────────────
 ///  WelcomeScreen (Home Dashboard)
@@ -73,8 +72,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // ── Side drawer ───────────────────────────────────────────────
-      drawer: const AppDrawer(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

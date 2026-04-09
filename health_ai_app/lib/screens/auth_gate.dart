@@ -1,12 +1,18 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import 'signup_screen.dart';
-import 'main_shell.dart'; // ← Updated: use MainShell (has bottom nav + drawer)
+import 'landing_screen.dart'; // ← NEW: professional landing page
+import 'main_shell.dart';
 
 /// ─────────────────────────────────────────────────────────────────
-///  AuthGate  –  Routes user to LoginScreen or MainShell
-///              based on Firebase auth state.
+///  AuthGate  –  Listens to Firebase auth state and routes:
+///
+///    • Authenticated  →  MainShell  (bottom nav + drawer)
+///    • Not authed     →  LandingScreen  (welcome + Get Started)
+///
+///  Changes from original:
+///    • Replaced direct SignupScreen redirect with LandingScreen.
+///      Users now see the welcome screen and choose Login or Sign Up.
 /// ─────────────────────────────────────────────────────────────────
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -18,7 +24,7 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: authService.authStateChanges,
       builder: (context, snapshot) {
-        // Still connecting to Firebase
+        // ── Still connecting to Firebase ──────────────────────────
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             backgroundColor: Color(0xFF0A1628),
@@ -28,13 +34,13 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        // User is logged in → show MainShell (bottom nav + drawer)
-        if (snapshot.hasData) {
+        // ── Authenticated → app shell ─────────────────────────────
+        if (snapshot.hasData && snapshot.data != null) {
           return const MainShell();
         }
 
-        // Not logged in → show signup
-        return const SignupScreen();
+        // ── Not authenticated → professional landing screen ────────
+        return const LandingScreen();
       },
     );
   }
