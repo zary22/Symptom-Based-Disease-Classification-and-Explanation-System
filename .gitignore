@@ -1,0 +1,32 @@
+# Flutter / Dart
+health_ai_app/build/
+health_ai_app/.dart_tool/
+health_ai_app/.pub-cache/
+health_ai_app/.pub/
+health_ai_app/**/*.class
+health_ai_app/**/*.log
+
+# Python
+**/__pycache__/
+**/*.pyc
+venv/
+.venv/
+env/
+.env
+
+# Large Models and Checkpoints
+backend/model/training_checkpoints/
+backend/model/biobert_finetuned/
+backend/model/**/*.bin
+backend/model/**/*.pth
+backend/model/**/*.safetensors
+
+# Logs
+logs/
+backend/logs/
+**/*.log
+
+# IDE / OS Files
+.DS_Store
+.idea/
+.vscode/

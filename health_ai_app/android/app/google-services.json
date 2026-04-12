@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "677235179485",
+    "project_id": "madd-87a01",
+    "storage_bucket": "madd-87a01.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:677235179485:android:2a1f8b290cb014b400c034",
+        "android_client_info": {
+          "package_name": "com.example.health_ai_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcec6awGzTRLk3nDzwl9oyRbw5YEzdYuo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
