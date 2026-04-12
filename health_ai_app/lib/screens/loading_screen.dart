@@ -30,8 +30,7 @@ class _LoadingScreenState extends State<LoadingScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
-    _pulseAnim =
-        Tween<double>(begin: 0.85, end: 1.0).animate(_pulseController);
+    _pulseAnim = Tween<double>(begin: 0.85, end: 1.0).animate(_pulseController);
     _runPrediction();
   }
 
@@ -66,18 +65,19 @@ class _LoadingScreenState extends State<LoadingScreen>
             symptoms: widget.symptoms, // ← pass symptoms for report
           ),
         ),
-
       );
     } catch (e) {
       if (!mounted) return;
-      
+
       String errorMsg = e.toString().replaceFirst("Exception: ", "");
       String title = "Connection Error";
-      String hint = "Make sure your Flask server is running:\n  python app.py";
+      String hint =
+          "Make sure the backend is running and reachable at http://localhost:8001.";
 
       if (errorMsg.contains("cloud_firestore")) {
         title = "Database Error";
-        hint = "Check your Firebase Console -> Firestore Database -> Rules. Ensure 'Test Mode' is enabled.";
+        hint =
+            "Check your Firebase Console -> Firestore Database -> Rules. Ensure 'Test Mode' is enabled.";
       }
 
       _showError(title, errorMsg, hint);
@@ -89,24 +89,28 @@ class _LoadingScreenState extends State<LoadingScreen>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.error_outline_rounded,
-                color: Color(0xFFD32F2F)),
+            const Icon(Icons.error_outline_rounded, color: Color(0xFFD32F2F)),
             const SizedBox(width: 10),
-            Text(title,
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+            Text(
+              title,
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+            ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(message,
-                style: GoogleFonts.poppins(
-                    fontSize: 13, color: const Color(0xFF555555))),
+            Text(
+              message,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: const Color(0xFF555555),
+              ),
+            ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -117,7 +121,9 @@ class _LoadingScreenState extends State<LoadingScreen>
               child: Text(
                 hint,
                 style: GoogleFonts.poppins(
-                    fontSize: 12, color: const Color(0xFF5D4037)),
+                  fontSize: 12,
+                  color: const Color(0xFF5D4037),
+                ),
               ),
             ),
           ],
@@ -128,8 +134,10 @@ class _LoadingScreenState extends State<LoadingScreen>
               Navigator.of(context).pop();
               Navigator.of(context).pop();
             },
-            child: Text("Go Back",
-                style: GoogleFonts.poppins(color: const Color(0xFF0066FF))),
+            child: Text(
+              "Go Back",
+              style: GoogleFonts.poppins(color: const Color(0xFF0066FF)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -139,11 +147,16 @@ class _LoadingScreenState extends State<LoadingScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF0066FF),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
-            child: Text("Retry",
-                style: GoogleFonts.poppins(
-                    color: Colors.white, fontWeight: FontWeight.w600)),
+            child: Text(
+              "Retry",
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
@@ -182,14 +195,16 @@ class _LoadingScreenState extends State<LoadingScreen>
                         borderRadius: BorderRadius.circular(32),
                         boxShadow: [
                           BoxShadow(
-                            color:
-                                const Color(0xFF0066FF).withOpacity(0.5),
+                            color: const Color(0xFF0066FF).withOpacity(0.5),
                             blurRadius: 40,
                           ),
                         ],
                       ),
-                      child: const Icon(Icons.health_and_safety_rounded,
-                          color: Colors.white, size: 50),
+                      child: const Icon(
+                        Icons.health_and_safety_rounded,
+                        color: Colors.white,
+                        size: 50,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 50),
@@ -197,21 +212,26 @@ class _LoadingScreenState extends State<LoadingScreen>
                     width: 36,
                     height: 36,
                     child: CircularProgressIndicator(
-                        color: Color(0xFF0066FF), strokeWidth: 3),
+                      color: Color(0xFF0066FF),
+                      strokeWidth: 3,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Text(
                     _statusText,
                     style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600),
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     "Analyzing ${widget.symptoms.length} symptom${widget.symptoms.length > 1 ? 's' : ''}",
                     style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.4), fontSize: 13),
+                      color: Colors.white.withOpacity(0.4),
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 50),
                   Wrap(
@@ -221,18 +241,22 @@ class _LoadingScreenState extends State<LoadingScreen>
                     children: widget.symptoms.map((s) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: Colors.white.withOpacity(0.15)),
+                            color: Colors.white.withOpacity(0.15),
+                          ),
                         ),
                         child: Text(
                           s.replaceAll('_', ' '),
                           style: GoogleFonts.poppins(
-                              color: Colors.white.withOpacity(0.7),
-                              fontSize: 12),
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 12,
+                          ),
                         ),
                       );
                     }).toList(),

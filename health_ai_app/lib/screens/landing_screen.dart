@@ -387,7 +387,7 @@ class _FeatureItem {
 
 class _FeatureCard extends StatelessWidget {
   final _FeatureItem item;
-  const _FeatureCard(this.item, {super.key});
+  const _FeatureCard(this.item);
 
   @override
   Widget build(BuildContext context) {

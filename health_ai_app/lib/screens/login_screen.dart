@@ -60,7 +60,8 @@ class _LoginScreenState extends State<LoginScreen>
         _emailCtrl.text.trim(),
         _passCtrl.text.trim(),
       );
-      // AuthGate StreamBuilder handles navigation automatically
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
     } on FirebaseAuthException catch (e) {
       _showSnack(_friendlyError(e.code));
     } catch (_) {
@@ -69,8 +70,6 @@ class _LoginScreenState extends State<LoginScreen>
       if (mounted) setState(() => _loading = false);
     }
   }
-
-
 
   // ── Password reset ────────────────────────────────────────────────
   Future<void> _forgotPassword() async {
@@ -113,8 +112,9 @@ class _LoginScreenState extends State<LoginScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg, style: GoogleFonts.poppins(fontSize: 13)),
-        backgroundColor:
-            isError ? const Color(0xFFD32F2F) : const Color(0xFF00C853),
+        backgroundColor: isError
+            ? const Color(0xFFD32F2F)
+            : const Color(0xFF00C853),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -150,8 +150,11 @@ class _LoginScreenState extends State<LoginScreen>
                       // Back button
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 20),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                         padding: EdgeInsets.zero,
                       ),
 
@@ -174,8 +177,11 @@ class _LoginScreenState extends State<LoginScreen>
                               ),
                             ],
                           ),
-                          child: const Icon(Icons.health_and_safety_rounded,
-                              color: Colors.white, size: 40),
+                          child: const Icon(
+                            Icons.health_and_safety_rounded,
+                            color: Colors.white,
+                            size: 40,
+                          ),
                         ),
                       ),
 
@@ -213,8 +219,9 @@ class _LoginScreenState extends State<LoginScreen>
                           if (v == null || v.trim().isEmpty) {
                             return 'Email is required';
                           }
-                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                              .hasMatch(v.trim())) {
+                          if (!RegExp(
+                            r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                          ).hasMatch(v.trim())) {
                             return 'Enter a valid email';
                           }
                           return null;
@@ -237,11 +244,12 @@ class _LoginScreenState extends State<LoginScreen>
                             color: Colors.white38,
                             size: 20,
                           ),
-                          onPressed: () =>
-                              setState(() => _obscure = !_obscure),
+                          onPressed: () => setState(() => _obscure = !_obscure),
                         ),
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'Password is required';
+                          if (v == null || v.isEmpty) {
+                            return 'Password is required';
+                          }
                           return null;
                         },
                       ),
@@ -272,8 +280,9 @@ class _LoginScreenState extends State<LoginScreen>
                           onPressed: _loading ? null : _signIn,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF0066FF),
-                            disabledBackgroundColor:
-                                const Color(0xFF0066FF).withOpacity(0.5),
+                            disabledBackgroundColor: const Color(
+                              0xFF0066FF,
+                            ).withOpacity(0.5),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
@@ -299,7 +308,6 @@ class _LoginScreenState extends State<LoginScreen>
                         ),
                       ),
 
-
                       const SizedBox(height: 24),
 
                       // Create account link
@@ -309,7 +317,8 @@ class _LoginScreenState extends State<LoginScreen>
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) => const SignupScreen()),
+                                builder: (_) => const SignupScreen(),
+                              ),
                             );
                           },
                           child: RichText(
@@ -384,10 +393,14 @@ class _LoginScreenState extends State<LoginScreen>
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: Color(0xFFD32F2F), width: 1.5),
         ),
-        errorStyle:
-            GoogleFonts.poppins(color: const Color(0xFFFF6B6B), fontSize: 11),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        errorStyle: GoogleFonts.poppins(
+          color: const Color(0xFFFF6B6B),
+          fontSize: 11,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
       ),
     );
   }
