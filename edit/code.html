@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Symptom Analysis | The Clinical Editorial</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed": "#d8e2ff",
+                        "on-tertiary-fixed-variant": "#004494",
+                        "tertiary-container": "#001a41",
+                        "inverse-surface": "#2e3132",
+                        "surface-bright": "#f8f9fa",
+                        "secondary-fixed-dim": "#bfc7d4",
+                        "primary": "#000000",
+                        "on-secondary-fixed-variant": "#3f4752",
+                        "error": "#ba1a1a",
+                        "surface": "#f8f9fa",
+                        "on-primary-container": "#6185bd",
+                        "primary-fixed-dim": "#a7c8ff",
+                        "secondary": "#575f6b",
+                        "on-secondary-fixed": "#141c26",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-high": "#e7e8e9",
+                        "tertiary": "#000000",
+                        "on-surface": "#191c1d",
+                        "inverse-on-surface": "#f0f1f2",
+                        "surface-container": "#edeeef",
+                        "on-tertiary": "#ffffff",
+                        "outline": "#74777f",
+                        "on-surface-variant": "#44474e",
+                        "on-tertiary-container": "#3280f9",
+                        "tertiary-fixed-dim": "#adc6ff",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#001b3c",
+                        "secondary-container": "#dbe3f1",
+                        "secondary-fixed": "#dbe3f1",
+                        "on-primary-fixed-variant": "#1f477b",
+                        "outline-variant": "#c4c6cf",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-error": "#ffffff",
+                        "on-background": "#191c1d",
+                        "on-secondary-container": "#5d6571",
+                        "on-secondary": "#ffffff",
+                        "surface-variant": "#e1e3e4",
+                        "inverse-primary": "#a7c8ff",
+                        "primary-fixed": "#d5e3ff",
+                        "primary-container": "#001b3c",
+                        "surface-tint": "#3a5f94",
+                        "on-tertiary-fixed": "#001a41",
+                        "surface-dim": "#d9dadb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hero-gradient {
+            background: linear-gradient(180deg, #001B3D 0%, #000D1E 100%);
+        }
+        .glass-insight {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.85);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="bg-[#001B3D] dark:bg-[#000d1e] flex items-center px-6 h-20 w-full docked full-width top-0 z-50">
+<div class="flex items-center gap-4">
+<button class="text-white hover:bg-white/10 transition-colors scale-95 duration-150 ease-in-out p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-manrope text-headline-sm font-bold tracking-tight text-white">Symptom Analysis</h1>
+</div>
+</header>
+<!-- Hero Section / Immersive Header -->
+<section class="hero-gradient px-8 pt-12 pb-24 text-white relative overflow-hidden">
+<div class="max-w-4xl mx-auto relative z-10">
+<h2 class="text-display-lg md:text-5xl font-extrabold tracking-tight mb-4">How are you feeling?</h2>
+<p class="text-title-lg text-on-primary-container font-light max-w-lg">
+                Identify your symptoms for a clinical-grade analysis powered by empathetic intelligence.
+            </p>
+</div>
+<!-- Decorative subtle element -->
+<div class="absolute -right-24 -bottom-24 w-96 h-96 bg-on-tertiary-container/10 rounded-full blur-3xl"></div>
+</section>
+<!-- Main Content Canvas -->
+<main class="max-w-4xl mx-auto px-6 -mt-16 relative z-20">
+<!-- Search Module -->
+<div class="mb-12">
+<div class="bg-surface-container-lowest shadow-[0_8px_48px_rgba(0,0,0,0.06)] rounded-xl p-2 flex items-center">
+<div class="pl-6 pr-4 text-surface-dim">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</div>
+<input class="w-full bg-transparent border-none focus:ring-0 py-5 text-title-lg font-medium text-on-surface placeholder:text-outline-variant" placeholder="Search symptoms (e.g. headache, fever...)" type="text"/>
+</div>
+</div>
+<!-- Bento Layout for Selection -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Quick Select Area (Left Column) -->
+<div class="md:col-span-8 space-y-8">
+<div>
+<h3 class="text-title-lg font-bold mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="bolt">bolt</span>
+                        Quick Select
+                    </h3>
+<div class="flex flex-wrap gap-3">
+<!-- Symptom Chips (Unselected) -->
+<button class="bg-surface-container-lowest hover:bg-surface-container-high transition-all px-6 py-4 rounded-lg flex items-center gap-3 group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-tertiary-container" data-icon="thermometer">thermometer</span>
+<span class="font-medium">Fever</span>
+</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container-high transition-all px-6 py-4 rounded-lg flex items-center gap-3 group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-tertiary-container" data-icon="headache">skull</span>
+<span class="font-medium">Headache</span>
+</button>
+<!-- Symptom Chip (Selected State) -->
+<button class="bg-tertiary-container text-white px-6 py-4 rounded-lg flex items-center gap-3 shadow-lg shadow-tertiary-container/20">
+<span class="material-symbols-outlined" data-icon="air" style="font-variation-settings: 'FILL' 1;">air</span>
+<span class="font-bold">Cough</span>
+<span class="material-symbols-outlined text-sm" data-icon="close">close</span>
+</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container-high transition-all px-6 py-4 rounded-lg flex items-center gap-3 group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-tertiary-container" data-icon="stomach">gastroenterology</span>
+<span class="font-medium">Stomach Pain</span>
+</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container-high transition-all px-6 py-4 rounded-lg flex items-center gap-3 group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-tertiary-container" data-icon="potted_plant">potted_plant</span>
+<span class="font-medium">Fatigue</span>
+</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container-high transition-all px-6 py-4 rounded-lg flex items-center gap-3 group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-tertiary-container" data-icon="coronavirus">coronavirus</span>
+<span class="font-medium">Nausea</span>
+</button>
+</div>
+</div>
+<!-- Empty State Illustration Placeholder -->
+<div class="bg-surface-container-low rounded-xl p-12 flex flex-col items-center justify-center text-center">
+<div class="w-48 h-48 mb-6 opacity-80">
+<img alt="Clinical abstract representation" class="w-full h-full object-contain mix-blend-multiply" data-alt="Abstract medical illustration with soft blue spheres and clean white surfaces representing digital health and clarity" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmskaEveWgw9xPfB6mqjiAr5lp3LjauH345srTF-TNRL_EkracemUEX7YQdoLUxVvGVBRoTa86cjpR1gejpDPQGPHY6PEeclFtk4rcGM1uAejPtW77aqaRNNqKGJIINbhRbubuDiL7kVj8djG9BQAomkQIsv2n4lYPmZ7ciic6q5MvQZNOMrauqS-5mV1t9Wd1lSnO2UfudSAl-SWALWyERiAwVKtuuBNV8Rtkc8qq9ie5XR-TOMV8ShP-NRKePDq6DehvfvIVbM8"/>
+</div>
+<h4 class="text-title-lg font-bold text-on-surface mb-2">No symptoms added yet</h4>
+<p class="text-on-surface-variant max-w-xs mx-auto">
+                        Search or select from the quick list to begin your clinical analysis.
+                    </p>
+</div>
+</div>
+<!-- Analysis Insights Panel (Right Column / Floating) -->
+<div class="md:col-span-4">
+<div class="sticky top-28 space-y-6">
+<div class="glass-insight p-8 rounded-lg shadow-[0_32px_48px_rgba(0,0,0,0.06)] border border-white/40">
+<div class="flex items-center gap-3 mb-6 text-on-tertiary-container">
+<span class="material-symbols-outlined" data-icon="neurology" style="font-variation-settings: 'FILL' 1;">neurology</span>
+<span class="text-label-md font-bold tracking-widest uppercase">Live Insights</span>
+</div>
+<h3 class="text-title-lg font-bold mb-4">Initial Assessment</h3>
+<p class="text-on-surface-variant text-body-md leading-relaxed mb-6">
+                            Add more symptoms to generate a more accurate clinical profile and recommended next steps.
+                        </p>
+<div class="h-1 bg-surface-container-high rounded-full w-full overflow-hidden">
+<div class="bg-on-tertiary-container h-full w-1/3"></div>
+</div>
+<p class="mt-3 text-label-sm font-medium text-on-tertiary-container">Analysis confidence: 32%</p>
+</div>
+<div class="bg-primary-container p-8 rounded-lg text-white">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="shield_health">shield</span>
+<span class="font-bold">Medical Privacy</span>
+</div>
+<p class="text-on-primary-container text-body-sm">
+                            Your data is encrypted and used only for diagnostic accuracy. No personal data is shared.
+                        </p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Action Container -->
+<div class="fixed bottom-0 left-0 w-full z-40 px-6 pb-8 md:pb-12 pointer-events-none">
+<div class="max-w-4xl mx-auto flex justify-center pointer-events-auto">
+<button class="bg-on-tertiary-container text-white px-10 py-6 rounded-full shadow-2xl shadow-on-tertiary-container/30 flex items-center gap-4 group hover:scale-[1.02] transition-transform duration-300">
+<span class="text-title-lg font-bold">Add Symptoms to Continue</span>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- BottomNavBar (Hidden if not top-level as per rules, but shown here for UI completeness) -->
+<nav class="fixed bottom-0 left-0 w-full h-24 bg-[#f8f9fa] dark:bg-[#191c1d] flex justify-around items-center px-8 pb-4 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] rounded-t-[3rem] z-50">
+<a class="flex flex-col items-center justify-center text-[#3280f9] dark:text-[#3280f9] font-bold" href="#">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-manrope text-label-sm font-medium">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#44474e] dark:text-[#c4c6cf]" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-manrope text-label-sm font-medium">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#44474e] dark:text-[#c4c6cf]" href="#">
+<span class="material-symbols-outlined" data-icon="neurology">neurology</span>
+<span class="font-manrope text-label-sm font-medium">AI Insights</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#44474e] dark:text-[#c4c6cf]" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-manrope text-label-sm font-medium">Profile</span>
+</a>
+</nav>
+</body></html>
