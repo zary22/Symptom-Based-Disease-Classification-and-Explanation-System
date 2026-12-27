@@ -372,11 +372,6 @@ Users should consult qualified healthcare professionals for medical concerns. Ne
 ### 2. Muhammad Zaryab Khan
 - GitHub: [@zary22](https://github.com/zary22)
 
-### 🎓 Academic Project
-**Project:** Symptoms Based Disease Classification and Explanation System
-
-**Project Repository:** [View Project on GitHub](https://github.com/zary22/health_app)
-
 
 ## 🎓 Academic Project
 
